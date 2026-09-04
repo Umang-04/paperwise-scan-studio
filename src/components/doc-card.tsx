@@ -86,12 +86,12 @@ export function DocCard({
                   <DropdownMenuItem onClick={() => onRestore?.(doc.id)}>
                     <Undo2 className="size-4" /> Restore
                   </DropdownMenuItem>
-                  <DropdownMenuItem variant="destructive" onClick={() => onDelete?.(doc.id)}>
+                  <DropdownMenuItem className="text-destructive" onClick={() => onDelete?.(doc.id)}>
                     <Trash2 className="size-4" /> Delete forever
                   </DropdownMenuItem>
                 </>
               ) : (
-                <DropdownMenuItem variant="destructive" onClick={() => onTrash(doc.id)}>
+                <DropdownMenuItem className="text-destructive" onClick={() => onTrash(doc.id)}>
                   <Trash2 className="size-4" /> Move to trash
                 </DropdownMenuItem>
               )}

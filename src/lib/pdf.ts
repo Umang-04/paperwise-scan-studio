@@ -63,7 +63,7 @@ export async function renderPdf(
     });
     opts.onProgress?.(i, doc.numPages);
   }
-  await doc.destroy();
+  await (doc as unknown as { destroy?: () => Promise<void> }).destroy?.();
   return pages;
 }
 
@@ -153,7 +153,10 @@ export async function compressPdf(
   quality = 0.6,
   onProgress?: (done: number, total: number) => void,
 ): Promise<Uint8Array> {
-  const pages = await renderPdf(input, { scale: 1.1, quality, onProgress });
+  const pages = await renderPdf(
+    input,
+    onProgress ? { scale: 1.1, quality, onProgress } : { scale: 1.1, quality },
+  );
   return imagesToPdf(pages.map((p) => p.image));
 }
 
@@ -251,7 +254,7 @@ export async function extractPdfText(input: string | Blob): Promise<string> {
       .trim();
     chunks.push(`--- Page ${i} ---\n${text}`);
   }
-  await doc.destroy();
+  await (doc as unknown as { destroy?: () => Promise<void> }).destroy?.();
   return chunks.join("\n\n");
 }
 
