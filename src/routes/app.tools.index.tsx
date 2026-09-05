@@ -1,0 +1,96 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import * as Icons from "lucide-react";
+import { useMemo, useState } from "react";
+
+import { PageHeader } from "@/components/page-header";
+import { Input } from "@/components/ui/input";
+import { TOOLS, TOOL_GROUP_LABELS } from "@/lib/tools";
+import type { ToolGroup } from "@/lib/types";
+
+export const Route = createFileRoute("/app/tools/")({
+  head: () => ({
+    meta: [
+      { title: "PDF tools — PDFCreature Docs" },
+      {
+        name: "description",
+        content:
+          "Merge, split, rotate, compress, watermark, number pages, convert images and extract text — twelve PDF tools that run in your browser.",
+      },
+      { property: "og:title", content: "PDF tools — PDFCreature Docs" },
+      {
+        property: "og:description",
+        content: "Twelve in-browser PDF tools: merge, split, rotate, compress, watermark and more.",
+      },
+    ],
+  }),
+  component: ToolsPage,
+});
+
+const GROUP_ORDER: ToolGroup[] = ["organise", "convert", "optimise", "edit", "secure"];
+
+function ToolIcon({ name }: { name: string }) {
+  const Icon = (Icons as unknown as Record<string, Icons.LucideIcon | undefined>)[name];
+  const Fallback = Icons.FileText;
+  const Render = Icon ?? Fallback;
+  return <Render className="size-5" />;
+}
+
+function ToolsPage() {
+  const [query, setQuery] = useState("");
+
+  const grouped = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = TOOLS.filter(
+      (t) => !q || t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q),
+    );
+    return GROUP_ORDER.map((group) => ({
+      group,
+      tools: list.filter((t) => t.group === group),
+    })).filter((g) => g.tools.length > 0);
+  }, [query]);
+
+  return (
+    <div>
+      <PageHeader
+        eyebrow="Toolkit"
+        title="PDF tools"
+        description="Every tool below runs entirely in this browser tab — your files are never uploaded."
+        actions={
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search tools"
+            className="w-full sm:w-56"
+          />
+        }
+      />
+
+      <div className="space-y-10">
+        {grouped.map(({ group, tools }) => (
+          <section key={group}>
+            <h2 className="mb-3 font-display text-lg font-semibold">{TOOL_GROUP_LABELS[group]}</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {tools.map((tool) => (
+                <Link
+                  key={tool.slug}
+                  to="/app/tools/$slug"
+                  params={{ slug: tool.slug }}
+                  className="group rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/60"
+                >
+                  <span className="mb-4 flex size-10 items-center justify-center rounded-xl bg-secondary text-primary">
+                    <ToolIcon name={tool.icon} />
+                  </span>
+                  <h3 className="text-base font-semibold group-hover:text-primary">{tool.name}</h3>
+                  <p className="mt-1.5 text-sm text-muted-foreground">{tool.description}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
+        {grouped.length === 0 && (
+          <p className="text-sm text-muted-foreground">No tools match “{query}”.</p>
+        )}
+      </div>
+    </div>
+  );
+}
