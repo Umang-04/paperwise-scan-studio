@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppFilesRouteImport } from './routes/app.files'
 import { Route as AppScanRouteImport } from './routes/app.scan'
+import { Route as AppToolsIndexRouteImport } from './routes/app.tools.index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const AppScanRoute = AppScanRouteImport.update({
   path: '/scan',
   getParentRoute: () => AppRoute,
 } as any)
+const AppToolsIndexRoute = AppToolsIndexRouteImport.update({
+  id: '/tools/',
+  path: '/tools/',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/app/files': typeof AppFilesRoute
   '/app/scan': typeof AppScanRoute
   '/app/': typeof AppIndexRoute
+  '/app/tools/': typeof AppToolsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -61,6 +68,7 @@ export interface FileRoutesByTo {
   '/app/files': typeof AppFilesRoute
   '/app/scan': typeof AppScanRoute
   '/app': typeof AppIndexRoute
+  '/app/tools': typeof AppToolsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -70,13 +78,29 @@ export interface FileRoutesById {
   '/app/files': typeof AppFilesRoute
   '/app/scan': typeof AppScanRoute
   '/app/': typeof AppIndexRoute
+  '/app/tools/': typeof AppToolsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/app' | '/auth' | '/app/files' | '/app/scan' | '/app/'
+  fullPaths:
+    | '/'
+    | '/app'
+    | '/auth'
+    | '/app/files'
+    | '/app/scan'
+    | '/app/'
+    | '/app/tools/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/app/files' | '/app/scan' | '/app'
-  id: '__root__' | '/' | '/app' | '/auth' | '/app/files' | '/app/scan' | '/app/'
+  to: '/' | '/auth' | '/app/files' | '/app/scan' | '/app' | '/app/tools'
+  id:
+    | '__root__'
+    | '/'
+    | '/app'
+    | '/auth'
+    | '/app/files'
+    | '/app/scan'
+    | '/app/'
+    | '/app/tools/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -129,6 +153,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppScanRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/tools/': {
+      id: '/app/tools/'
+      path: '/tools'
+      fullPath: '/app/tools/'
+      preLoaderRoute: typeof AppToolsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -136,12 +167,14 @@ interface AppRouteChildren {
   AppFilesRoute: typeof AppFilesRoute
   AppScanRoute: typeof AppScanRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppToolsIndexRoute: typeof AppToolsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppFilesRoute: AppFilesRoute,
   AppScanRoute: AppScanRoute,
   AppIndexRoute: AppIndexRoute,
+  AppToolsIndexRoute: AppToolsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
