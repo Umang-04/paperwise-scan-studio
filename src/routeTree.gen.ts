@@ -17,6 +17,7 @@ import { Route as AppAssistantRouteImport } from './routes/app.assistant'
 import { Route as AppFilesRouteImport } from './routes/app.files'
 import { Route as AppOcrRouteImport } from './routes/app.ocr'
 import { Route as AppScanRouteImport } from './routes/app.scan'
+import { Route as AppEditorDocIdRouteImport } from './routes/app.editor.$docId'
 import { Route as AppToolsIndexRouteImport } from './routes/app.tools.index'
 import { Route as AppToolsSlugRouteImport } from './routes/app.tools.$slug'
 
@@ -60,6 +61,11 @@ const AppScanRoute = AppScanRouteImport.update({
   path: '/scan',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEditorDocIdRoute = AppEditorDocIdRouteImport.update({
+  id: '/editor/$docId',
+  path: '/editor/$docId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppToolsIndexRoute = AppToolsIndexRouteImport.update({
   id: '/tools/',
   path: '/tools/',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/app/ocr': typeof AppOcrRoute
   '/app/scan': typeof AppScanRoute
   '/app/': typeof AppIndexRoute
+  '/app/editor/$docId': typeof AppEditorDocIdRoute
   '/app/tools/$slug': typeof AppToolsSlugRoute
   '/app/tools/': typeof AppToolsIndexRoute
 }
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/app/ocr': typeof AppOcrRoute
   '/app/scan': typeof AppScanRoute
   '/app': typeof AppIndexRoute
+  '/app/editor/$docId': typeof AppEditorDocIdRoute
   '/app/tools/$slug': typeof AppToolsSlugRoute
   '/app/tools': typeof AppToolsIndexRoute
 }
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/app/ocr': typeof AppOcrRoute
   '/app/scan': typeof AppScanRoute
   '/app/': typeof AppIndexRoute
+  '/app/editor/$docId': typeof AppEditorDocIdRoute
   '/app/tools/$slug': typeof AppToolsSlugRoute
   '/app/tools/': typeof AppToolsIndexRoute
 }
@@ -118,6 +127,7 @@ export interface FileRouteTypes {
     | '/app/ocr'
     | '/app/scan'
     | '/app/'
+    | '/app/editor/$docId'
     | '/app/tools/$slug'
     | '/app/tools/'
   fileRoutesByTo: FileRoutesByTo
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/app/ocr'
     | '/app/scan'
     | '/app'
+    | '/app/editor/$docId'
     | '/app/tools/$slug'
     | '/app/tools'
   id:
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/app/ocr'
     | '/app/scan'
     | '/app/'
+    | '/app/editor/$docId'
     | '/app/tools/$slug'
     | '/app/tools/'
   fileRoutesById: FileRoutesById
@@ -209,6 +221,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppScanRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/editor/$docId': {
+      id: '/app/editor/$docId'
+      path: '/editor/$docId'
+      fullPath: '/app/editor/$docId'
+      preLoaderRoute: typeof AppEditorDocIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/tools/': {
       id: '/app/tools/'
       path: '/tools'
@@ -232,6 +251,7 @@ interface AppRouteChildren {
   AppOcrRoute: typeof AppOcrRoute
   AppScanRoute: typeof AppScanRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppEditorDocIdRoute: typeof AppEditorDocIdRoute
   AppToolsSlugRoute: typeof AppToolsSlugRoute
   AppToolsIndexRoute: typeof AppToolsIndexRoute
 }
@@ -242,6 +262,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppOcrRoute: AppOcrRoute,
   AppScanRoute: AppScanRoute,
   AppIndexRoute: AppIndexRoute,
+  AppEditorDocIdRoute: AppEditorDocIdRoute,
   AppToolsSlugRoute: AppToolsSlugRoute,
   AppToolsIndexRoute: AppToolsIndexRoute,
 }
