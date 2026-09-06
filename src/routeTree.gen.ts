@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppFilesRouteImport } from './routes/app.files'
+import { Route as AppOcrRouteImport } from './routes/app.ocr'
 import { Route as AppScanRouteImport } from './routes/app.scan'
 import { Route as AppToolsIndexRouteImport } from './routes/app.tools.index'
 import { Route as AppToolsSlugRouteImport } from './routes/app.tools.$slug'
@@ -43,6 +44,11 @@ const AppFilesRoute = AppFilesRouteImport.update({
   path: '/files',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOcrRoute = AppOcrRouteImport.update({
+  id: '/ocr',
+  path: '/ocr',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppScanRoute = AppScanRouteImport.update({
   id: '/scan',
   path: '/scan',
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
   '/app/files': typeof AppFilesRoute
+  '/app/ocr': typeof AppOcrRoute
   '/app/scan': typeof AppScanRoute
   '/app/': typeof AppIndexRoute
   '/app/tools/$slug': typeof AppToolsSlugRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/app/files': typeof AppFilesRoute
+  '/app/ocr': typeof AppOcrRoute
   '/app/scan': typeof AppScanRoute
   '/app': typeof AppIndexRoute
   '/app/tools/$slug': typeof AppToolsSlugRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
   '/app/files': typeof AppFilesRoute
+  '/app/ocr': typeof AppOcrRoute
   '/app/scan': typeof AppScanRoute
   '/app/': typeof AppIndexRoute
   '/app/tools/$slug': typeof AppToolsSlugRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/auth'
     | '/app/files'
+    | '/app/ocr'
     | '/app/scan'
     | '/app/'
     | '/app/tools/$slug'
@@ -105,6 +115,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/app/files'
+    | '/app/ocr'
     | '/app/scan'
     | '/app'
     | '/app/tools/$slug'
@@ -115,6 +126,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/auth'
     | '/app/files'
+    | '/app/ocr'
     | '/app/scan'
     | '/app/'
     | '/app/tools/$slug'
@@ -164,6 +176,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFilesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/ocr': {
+      id: '/app/ocr'
+      path: '/ocr'
+      fullPath: '/app/ocr'
+      preLoaderRoute: typeof AppOcrRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/scan': {
       id: '/app/scan'
       path: '/scan'
@@ -190,6 +209,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppFilesRoute: typeof AppFilesRoute
+  AppOcrRoute: typeof AppOcrRoute
   AppScanRoute: typeof AppScanRoute
   AppIndexRoute: typeof AppIndexRoute
   AppToolsSlugRoute: typeof AppToolsSlugRoute
@@ -198,6 +218,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppFilesRoute: AppFilesRoute,
+  AppOcrRoute: AppOcrRoute,
   AppScanRoute: AppScanRoute,
   AppIndexRoute: AppIndexRoute,
   AppToolsSlugRoute: AppToolsSlugRoute,
