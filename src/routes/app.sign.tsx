@@ -18,7 +18,7 @@ import { useLibraryHydration } from "@/hooks/use-library-hydration";
 import { createDocFromPdf } from "@/lib/docs";
 import { fileToDataUrl, formatDate, uid } from "@/lib/format";
 import { applyOverlays, type Overlay } from "@/lib/pdf";
-import { selectActiveDocs, useLibrary } from "@/lib/store";
+import { useActiveDocs, useLibrary } from "@/lib/store";
 
 export const Route = createFileRoute("/app/sign")({
   head: () => ({
@@ -52,7 +52,7 @@ type Placed = {
 
 function SignPage() {
   const hydrated = useLibraryHydration();
-  const docs = useLibrary(selectActiveDocs);
+  const docs = useActiveDocs();
   const addDoc = useLibrary((s) => s.addDoc);
   const navigate = useNavigate();
 

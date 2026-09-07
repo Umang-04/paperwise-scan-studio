@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { create } from "zustand";
 
 import { idbGet, idbSet } from "./idb";
@@ -151,4 +152,10 @@ export function selectStorageUsed(state: LibraryState): number {
 
 export function docById(docs: Doc[], id: string): Doc | undefined {
   return docs.find((d) => d.id === id);
+}
+
+/** Stable, memoised active-doc list — avoids new-array-per-render loops. */
+export function useActiveDocs(): Doc[] {
+  const docs = useLibrary((s) => s.docs);
+  return useMemo(() => docs.filter((d) => !d.trashed).sort((a, b) => b.updatedAt - a.updatedAt), [docs]);
 }
