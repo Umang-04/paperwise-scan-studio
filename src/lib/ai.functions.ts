@@ -44,7 +44,7 @@ export const askAi = createServerFn({ method: "POST" })
         "content-type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: "google/gemini-3.7-flash",
         messages: [
           {
             role: "system",

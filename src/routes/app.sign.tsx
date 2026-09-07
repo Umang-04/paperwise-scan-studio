@@ -36,7 +36,7 @@ export const Route = createFileRoute("/app/sign")({
       },
     ],
   }),
-  component: SignPage;
+  component: SignPage,
 });
 
 type Placed = {
