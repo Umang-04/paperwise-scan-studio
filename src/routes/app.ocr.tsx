@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useLibraryHydration } from "@/hooks/use-library-hydration";
 import { downloadText, fileToDataUrl, slugifyName } from "@/lib/format";
 import { OCR_LANGUAGES, recogniseImages, type OcrProgress } from "@/lib/ocr";
-import { selectActiveDocs, useLibrary } from "@/lib/store";
+import { useActiveDocs, useLibrary } from "@/lib/store";
 
 export const Route = createFileRoute("/app/ocr")({
   head: () => ({
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/app/ocr")({
 
 function OcrPage() {
   useLibraryHydration();
-  const docs = useLibrary(selectActiveDocs);
+  const docs = useActiveDocs();
   const settings = useLibrary((s) => s.settings);
   const updateDoc = useLibrary((s) => s.updateDoc);
 

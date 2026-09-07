@@ -17,6 +17,8 @@ import { Route as AppAssistantRouteImport } from './routes/app.assistant'
 import { Route as AppFilesRouteImport } from './routes/app.files'
 import { Route as AppOcrRouteImport } from './routes/app.ocr'
 import { Route as AppScanRouteImport } from './routes/app.scan'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as AppSignRouteImport } from './routes/app.sign'
 import { Route as AppEditorDocIdRouteImport } from './routes/app.editor.$docId'
 import { Route as AppToolsIndexRouteImport } from './routes/app.tools.index'
 import { Route as AppToolsSlugRouteImport } from './routes/app.tools.$slug'
@@ -61,6 +63,16 @@ const AppScanRoute = AppScanRouteImport.update({
   path: '/scan',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSignRoute = AppSignRouteImport.update({
+  id: '/sign',
+  path: '/sign',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppEditorDocIdRoute = AppEditorDocIdRouteImport.update({
   id: '/editor/$docId',
   path: '/editor/$docId',
@@ -85,6 +97,8 @@ export interface FileRoutesByFullPath {
   '/app/files': typeof AppFilesRoute
   '/app/ocr': typeof AppOcrRoute
   '/app/scan': typeof AppScanRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/sign': typeof AppSignRoute
   '/app/': typeof AppIndexRoute
   '/app/editor/$docId': typeof AppEditorDocIdRoute
   '/app/tools/$slug': typeof AppToolsSlugRoute
@@ -97,6 +111,8 @@ export interface FileRoutesByTo {
   '/app/files': typeof AppFilesRoute
   '/app/ocr': typeof AppOcrRoute
   '/app/scan': typeof AppScanRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/sign': typeof AppSignRoute
   '/app': typeof AppIndexRoute
   '/app/editor/$docId': typeof AppEditorDocIdRoute
   '/app/tools/$slug': typeof AppToolsSlugRoute
@@ -111,6 +127,8 @@ export interface FileRoutesById {
   '/app/files': typeof AppFilesRoute
   '/app/ocr': typeof AppOcrRoute
   '/app/scan': typeof AppScanRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/sign': typeof AppSignRoute
   '/app/': typeof AppIndexRoute
   '/app/editor/$docId': typeof AppEditorDocIdRoute
   '/app/tools/$slug': typeof AppToolsSlugRoute
@@ -126,6 +144,8 @@ export interface FileRouteTypes {
     | '/app/files'
     | '/app/ocr'
     | '/app/scan'
+    | '/app/settings'
+    | '/app/sign'
     | '/app/'
     | '/app/editor/$docId'
     | '/app/tools/$slug'
@@ -138,6 +158,8 @@ export interface FileRouteTypes {
     | '/app/files'
     | '/app/ocr'
     | '/app/scan'
+    | '/app/settings'
+    | '/app/sign'
     | '/app'
     | '/app/editor/$docId'
     | '/app/tools/$slug'
@@ -151,6 +173,8 @@ export interface FileRouteTypes {
     | '/app/files'
     | '/app/ocr'
     | '/app/scan'
+    | '/app/settings'
+    | '/app/sign'
     | '/app/'
     | '/app/editor/$docId'
     | '/app/tools/$slug'
@@ -221,6 +245,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppScanRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/sign': {
+      id: '/app/sign'
+      path: '/sign'
+      fullPath: '/app/sign'
+      preLoaderRoute: typeof AppSignRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/editor/$docId': {
       id: '/app/editor/$docId'
       path: '/editor/$docId'
@@ -250,6 +288,8 @@ interface AppRouteChildren {
   AppFilesRoute: typeof AppFilesRoute
   AppOcrRoute: typeof AppOcrRoute
   AppScanRoute: typeof AppScanRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppSignRoute: typeof AppSignRoute
   AppIndexRoute: typeof AppIndexRoute
   AppEditorDocIdRoute: typeof AppEditorDocIdRoute
   AppToolsSlugRoute: typeof AppToolsSlugRoute
@@ -261,6 +301,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppFilesRoute: AppFilesRoute,
   AppOcrRoute: AppOcrRoute,
   AppScanRoute: AppScanRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppSignRoute: AppSignRoute,
   AppIndexRoute: AppIndexRoute,
   AppEditorDocIdRoute: AppEditorDocIdRoute,
   AppToolsSlugRoute: AppToolsSlugRoute,

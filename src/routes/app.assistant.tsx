@@ -20,7 +20,7 @@ import { useLibraryHydration } from "@/hooks/use-library-hydration";
 import { aiStatus, askAi } from "@/lib/ai.functions";
 import { uid } from "@/lib/format";
 import { extractPdfText } from "@/lib/pdf";
-import { selectActiveDocs, useLibrary } from "@/lib/store";
+import { useActiveDocs, useLibrary } from "@/lib/store";
 import type { ChatMessage } from "@/lib/types";
 
 export const Route = createFileRoute("/app/assistant")({
@@ -56,7 +56,7 @@ const TASKS: { id: Task; label: string }[] = [
 
 function AssistantPage() {
   useLibraryHydration();
-  const docs = useLibrary(selectActiveDocs);
+  const docs = useActiveDocs();
   const chats = useLibrary((s) => s.chats);
   const appendChat = useLibrary((s) => s.appendChat);
   const clearChat = useLibrary((s) => s.clearChat);
