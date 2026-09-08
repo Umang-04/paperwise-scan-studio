@@ -68,9 +68,8 @@ function AuthPage() {
 
       <Card className="w-full max-w-md border-border bg-card">
         <CardHeader>
-          <CardTitle asChild>
-            <h1 className="font-display text-xl">Your PDFCreature profile</h1>
-          </CardTitle>
+          <h1 className="font-display text-xl font-semibold">Your PDFCreature profile</h1>
+
 
           <CardDescription>
             Signing in syncs preferences only. Documents stay in this browser.
