@@ -167,7 +167,7 @@ function ScanPage() {
     const track = streamRef.current?.getVideoTracks()[0];
     if (!track) return;
     try {
-      await track.applyConstraints({ advanced: [{ torch: !torchOn }] } as MediaTrackConstraints);
+      await track.applyConstraints({ advanced: [{ torch: !torchOn } as MediaTrackConstraintSet] });
       setTorchOn((v) => !v);
     } catch {
       setTorchSupported(false);
