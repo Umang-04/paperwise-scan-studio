@@ -380,7 +380,11 @@ function ScanPage() {
     const ro = new ResizeObserver(measureImage);
     ro.observe(img);
     measureImage();
-    return () => ro.disconnect();
+    const raf = requestAnimationFrame(measureImage);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(raf);
+    };
   }, [measureImage, view, current]);
 
   const openCrop = async () => {
