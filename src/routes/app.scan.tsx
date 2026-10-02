@@ -375,9 +375,17 @@ function ScanPage() {
   }, []);
 
   useEffect(() => {
-    window.addEventListener("resize", measureImage);
-    return () => window.removeEventListener("resize", measureImage);
-  }, [measureImage]);
+    const img = imgRef.current;
+    if (!img || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measureImage);
+    ro.observe(img);
+    measureImage();
+    const raf = requestAnimationFrame(measureImage);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [measureImage, view, current]);
 
   const openCrop = async () => {
     if (!page) return;
