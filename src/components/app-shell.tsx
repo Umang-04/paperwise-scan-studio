@@ -3,7 +3,6 @@ import {
   Bot,
   FileSignature,
   FolderOpen,
-  LayoutDashboard,
   LogIn,
   LogOut,
   Menu,
@@ -11,6 +10,7 @@ import {
   ScanText,
   Settings,
   Wrench,
+  UserRound,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -21,15 +21,14 @@ import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
-  to: "/app" | "/app/scan" | "/app/files" | "/app/tools" | "/app/ocr" | "/app/assistant" | "/app/sign" | "/app/settings";
+  to: "/app/scan" | "/app/files" | "/app/tools" | "/app/ocr" | "/app/assistant" | "/app/sign" | "/app/settings";
   label: string;
-  icon: typeof LayoutDashboard;
+  icon: typeof ScanLine;
 };
 
 const NAV: NavItem[] = [
-  { to: "/app", label: "Dashboard", icon: LayoutDashboard },
   { to: "/app/scan", label: "Scan", icon: ScanLine },
-  { to: "/app/files", label: "Documents", icon: FolderOpen },
+  { to: "/app/files", label: "Files", icon: FolderOpen },
   { to: "/app/tools", label: "PDF tools", icon: Wrench },
   { to: "/app/ocr", label: "OCR", icon: ScanText },
   { to: "/app/assistant", label: "Assistant", icon: Bot },
@@ -37,9 +36,17 @@ const NAV: NavItem[] = [
   { to: "/app/settings", label: "Settings", icon: Settings },
 ];
 
-const MOBILE_NAV = NAV.filter((n) =>
-  ["/app", "/app/files", "/app/scan", "/app/tools", "/app/assistant"].includes(n.to),
-);
+const MOBILE_NAV: { to: "/app" | NavItem["to"]; label: string; icon: typeof ScanLine }[] = [
+  { to: "/app", label: "Home", icon: HomeIcon },
+  { to: "/app/files", label: "Files", icon: FolderOpen },
+  { to: "/app/scan", label: "Scan", icon: ScanLine },
+  { to: "/app/tools", label: "Tools", icon: Wrench },
+  { to: "/app/settings", label: "Profile", icon: UserRound },
+];
+
+function HomeIcon(props: React.ComponentProps<typeof FolderOpen>) {
+  return <BrandMark className={props.className} />;
+}
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -98,7 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col justify-between border-r border-sidebar-border bg-sidebar p-4 lg:flex">
         <div className="space-y-6">
-          <Link to="/" className="block px-2 py-1">
+          <Link to="/app/scan" className="block px-2 py-1">
             <BrandLockup />
           </Link>
           <NavLinks />
