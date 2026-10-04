@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, redirect } from "@tanstack/react-router";
 import { FileText, Loader2, ScanLine, Search, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -22,6 +22,9 @@ import { useAuth } from "@/hooks/use-auth";
 import type { Doc } from "@/lib/types";
 
 export const Route = createFileRoute("/app/")({
+  beforeLoad: () => {
+    throw redirect({ to: "/app/scan" });
+  },
   head: () => ({
     meta: [
       { title: "PDFCreature Files — PDFCreature Docs" },
@@ -165,13 +168,7 @@ function Dashboard() {
             }
           />
         ) : (
-          <div
-            className={
-              gridView
-                ? "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-                : "grid grid-cols-1 gap-3 sm:grid-cols-2"
-            }
-          >
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {visible.map((doc) => (
               <DocCard
                 key={doc.id}
@@ -188,4 +185,11 @@ function Dashboard() {
       </div>
     </div>
   );
+}
+
+function sortDocs(list: Doc[], sort: SortKey): Doc[] {
+  const copy = [...list];
+  if (sort === "name") return copy.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "size") return copy.sort((a, b) => b.size - a.size);
+  return copy.sort((a, b) => b.updatedAt - a.updatedAt);
 }

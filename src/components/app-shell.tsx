@@ -3,6 +3,7 @@ import {
   Bot,
   FileSignature,
   FolderOpen,
+  Home,
   LogIn,
   LogOut,
   Menu,
@@ -23,7 +24,7 @@ import { cn } from "@/lib/utils";
 type NavItem = {
   to: "/app/scan" | "/app/files" | "/app/tools" | "/app/ocr" | "/app/assistant" | "/app/sign" | "/app/settings";
   label: string;
-  icon: typeof ScanLine;
+  icon: React.ComponentType<React.ComponentProps<typeof ScanLine>>;
 };
 
 const NAV: NavItem[] = [
@@ -36,17 +37,13 @@ const NAV: NavItem[] = [
   { to: "/app/settings", label: "Settings", icon: Settings },
 ];
 
-const MOBILE_NAV: { to: "/app" | NavItem["to"]; label: string; icon: typeof ScanLine }[] = [
-  { to: "/app", label: "Home", icon: HomeIcon },
+const MOBILE_NAV: { to: "/app" | NavItem["to"]; label: string; icon: NavItem["icon"] }[] = [
+  { to: "/app", label: "Home", icon: Home },
   { to: "/app/files", label: "Files", icon: FolderOpen },
   { to: "/app/scan", label: "Scan", icon: ScanLine },
   { to: "/app/tools", label: "Tools", icon: Wrench },
   { to: "/app/settings", label: "Profile", icon: UserRound },
 ];
-
-function HomeIcon(props: React.ComponentProps<typeof FolderOpen>) {
-  return <BrandMark className={props.className} />;
-}
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -55,7 +52,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         <Link
           key={to}
           to={to}
-          activeOptions={{ exact: to === "/app" }}
+          activeOptions={{ exact: false }}
           onClick={onNavigate}
           className="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-accent-foreground"
         >
