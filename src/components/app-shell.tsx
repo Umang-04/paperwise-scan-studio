@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 type NavItem = {
   to: "/app/scan" | "/app/files" | "/app/tools" | "/app/ocr" | "/app/assistant" | "/app/sign" | "/app/settings";
   label: string;
-  icon: React.ComponentType<React.ComponentProps<typeof ScanLine>>;
+  icon: typeof ScanLine;
 };
 
 const NAV: NavItem[] = [
@@ -37,7 +37,7 @@ const NAV: NavItem[] = [
   { to: "/app/settings", label: "Settings", icon: Settings },
 ];
 
-const MOBILE_NAV: { to: "/app" | NavItem["to"]; label: string; icon: NavItem["icon"] }[] = [
+const MOBILE_NAV: { to: "/app" | NavItem["to"]; label: string; icon: typeof ScanLine }[] = [
   { to: "/app", label: "Home", icon: Home },
   { to: "/app/files", label: "Files", icon: FolderOpen },
   { to: "/app/scan", label: "Scan", icon: ScanLine },

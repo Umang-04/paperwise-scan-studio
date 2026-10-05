@@ -83,7 +83,7 @@ const FULL: Quad = [
 
 type CameraState = "loading" | "live" | "denied" | "unavailable" | "error";
 type Page = { id: string; src: string; filter: FilterId };
-type View = "camera" | "review" | "crop";
+type View = "camera" | "review" | "crop" | "complete";
 
 function revoke(src: string | undefined) {
   if (src?.startsWith("blob:")) URL.revokeObjectURL(src);
@@ -110,6 +110,7 @@ function ScanPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [filterPreview, setFilterPreview] = useState<string | null>(null);
   const [name, setName] = useState("Scan");
+  const [createdDoc, setCreatedDoc] = useState<import("@/lib/types").Doc | null>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -276,13 +277,19 @@ function ScanPage() {
   };
 
   const onImport = (files: FileList | null) => {
-    const file = files?.[0];
-    if (!file) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
-      toast.error("Choose a JPG, PNG or WebP image.");
-      return;
-    }
-    addSource(URL.createObjectURL(file));
+    const selected = Array.from(files ?? []);
+    if (!selected.length) return;
+    const valid = selected.filter((file) => /^image\/(jpeg|jpg|png|webp)$/i.test(file.type));
+    if (valid.length !== selected.length) toast.error("Some files were skipped. Choose JPG, JPEG, PNG or WebP images.");
+    if (!valid.length) return;
+    if (valid.length > 1) toast.success(`${valid.length} images selected`);
+    setRetakeIndex(null);
+    setPages((prev) => {
+      const start = prev.length;
+      setCurrent(start);
+      return [...prev, ...valid.map((file) => ({ id: uid("raw"), src: URL.createObjectURL(file), filter: "original" as FilterId }))];
+    });
+    setView("review");
   };
 
   const replaceSrc = (index: number, src: string) =>
@@ -475,8 +482,9 @@ function ScanPage() {
       const doc = await createDocFromImages(name.trim() || modeMeta.name, built, "scan");
       addDoc(doc);
       stopCamera();
-      toast.success("PDF saved to your documents");
-      void navigate({ to: "/app/editor/$docId", params: { docId: doc.id } });
+      setCreatedDoc(doc);
+      setView("complete");
+      toast.success("PDF created successfully");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not create the PDF", {
         action: { label: "Retry", onClick: () => void createPdf() },
@@ -512,7 +520,7 @@ function ScanPage() {
       {/* TOP BAR */}
       <header className="flex h-14 shrink-0 items-center justify-between gap-3 px-3">
         <Button asChild variant="ghost" size="icon" className="rounded-full text-camera-foreground hover:bg-camera-panel">
-          <Link to="/app" aria-label="Back to dashboard">
+          <Link to="/app/files" aria-label="Open PDFCreature Files">
             <Home className="size-5" />
           </Link>
         </Button>
@@ -562,6 +570,49 @@ function ScanPage() {
           )}
         />
 
+        {view === "complete" && createdDoc && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 overflow-y-auto px-6 py-8 text-center">
+            <Check className="size-10 text-primary" />
+            <div>
+              <h1 className="text-2xl font-semibold">PDF created successfully</h1>
+              <p className="mt-2 text-sm text-camera-foreground/70">{createdDoc.name} · {createdDoc.pageCount} page{createdDoc.pageCount === 1 ? "" : "s"}</p>
+            </div>
+            {createdDoc.pages[0] && <img src={createdDoc.pages[0].image} alt="PDF preview" className="max-h-[35vh] max-w-[min(72vw,24rem)] rounded-lg object-contain" />}
+            <div className="flex max-w-sm flex-wrap justify-center gap-2">
+              <Button onClick={() => void navigate({ to: "/app/editor/$docId", params: { docId: createdDoc.id } })}>Open PDF</Button>
+              <Button variant="secondary" onClick={() => {
+                if (!createdDoc.pdfData) return;
+                const data = atob(createdDoc.pdfData.split(",")[1] ?? "");
+                const bytes = new Uint8Array(data.length);
+                for (let i = 0; i < data.length; i += 1) bytes[i] = data.charCodeAt(i);
+                const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+                const anchor = document.createElement("a");
+                anchor.href = url;
+                anchor.download = `${createdDoc.name || "scan"}.pdf`;
+                anchor.click();
+                URL.revokeObjectURL(url);
+              }}>Download</Button>
+              <Button variant="secondary" onClick={() => {
+                if (!navigator.share || !createdDoc.pdfData) { toast.info("Sharing is not available in this browser."); return; }
+                const data = atob(createdDoc.pdfData.split(",")[1] ?? "");
+                const bytes = new Uint8Array(data.length);
+                for (let i = 0; i < data.length; i += 1) bytes[i] = data.charCodeAt(i);
+                const file = new File([bytes], `${createdDoc.name || "scan"}.pdf`, { type: "application/pdf" });
+                void navigator.share({ files: [file], title: createdDoc.name }).catch(() => toast.info("Sharing was cancelled."));
+              }}>Share</Button>
+              <Button variant="secondary" onClick={() => {
+                setCreatedDoc(null);
+                setPages([]);
+                setCurrent(0);
+                setName(modeMeta.name);
+                setView("camera");
+                void startCamera(facing);
+              }}>Scan another</Button>
+              <Button variant="ghost" onClick={() => void navigate({ to: "/app/files" })}>PDFCreature Files</Button>
+            </div>
+          </div>
+        )}
+
         {view === "camera" && cameraState === "live" && (
           <div className="pointer-events-none absolute inset-0 grid place-items-center p-6">
             <div
@@ -583,7 +634,7 @@ function ScanPage() {
                 <ScanLine className="size-9 text-camera-foreground/50" />
                 <p className="max-w-xs text-base font-medium">
                   {cameraState === "denied"
-                    ? "Camera access is required to scan documents."
+                    ? "Go to system settings to allow access to camera."
                     : cameraState === "unavailable"
                       ? "Camera is not available on this device."
                       : "The camera couldn't start."}
@@ -612,7 +663,7 @@ function ScanPage() {
                   className="text-camera-foreground/80 hover:bg-camera-panel"
                   onClick={() => fileRef.current?.click()}
                 >
-                  <ImageIcon className="size-4" /> Import an image
+                  <ImageIcon className="size-4" /> Import Images
                 </Button>
               </>
             )}
@@ -690,7 +741,7 @@ function ScanPage() {
             <div className="grid grid-cols-5 items-center gap-1 px-3">
               <button
                 type="button"
-                aria-label="Import an image"
+                aria-label="Import Images"
                 onClick={() => fileRef.current?.click()}
                 className={cn(iconBtn, "bg-camera text-camera-foreground/80")}
               >
@@ -777,6 +828,7 @@ function ScanPage() {
 
         {view === "review" && page && (
           <div className="space-y-3 px-4">
+            <p className="text-xs text-camera-foreground/70">{pages.length} {pages.length === 1 ? "image" : "images"} selected</p>
             <div className="flex gap-2 overflow-x-auto pb-1">
               {pages.map((p, i) => (
                 <button
@@ -862,7 +914,7 @@ function ScanPage() {
                 <Plus className="size-4" /> Add page
               </Button>
               <Button className="h-10" disabled={Boolean(busy)} onClick={() => void createPdf()}>
-                <Check className="size-4" /> Done ({pages.length})
+                <Check className="size-4" /> Create PDF
               </Button>
             </div>
           </div>
@@ -872,7 +924,8 @@ function ScanPage() {
       <input
         ref={fileRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/jpeg,image/jpg,image/png,image/webp"
+        multiple
         className="hidden"
         onChange={(e) => {
           onImport(e.target.files);

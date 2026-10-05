@@ -28,6 +28,15 @@ export const TOOLS: ToolMeta[] = [
     accept: "application/pdf",
   },
   {
+    slug: "extract-pages",
+    name: "Extract Pages",
+    description: "Choose specific pages and save them as a separate PDF.",
+    group: "organise",
+    icon: "Files",
+    inputs: "one",
+    accept: "application/pdf",
+  },
+  {
     slug: "rotate-pdf",
     name: "Rotate PDF",
     description: "Turn every page 90, 180 or 270 degrees.",
@@ -38,7 +47,7 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     slug: "remove-pages",
-    name: "Delete pages",
+    name: "Delete Pages",
     description: "Drop the pages you don't need and keep the rest.",
     group: "organise",
     icon: "FileMinus",
@@ -56,7 +65,7 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     slug: "jpg-to-pdf",
-    name: "Images to PDF",
+    name: "JPG to PDF",
     description: "Turn JPG or PNG images into a single paged PDF.",
     group: "convert",
     icon: "Image",
@@ -64,9 +73,18 @@ export const TOOLS: ToolMeta[] = [
     accept: "image/png,image/jpeg,image/webp",
   },
   {
+    slug: "images-to-pdf",
+    name: "Images to PDF",
+    description: "Combine JPG, JPEG, PNG or WebP images into one multi-page PDF.",
+    group: "convert",
+    icon: "Images",
+    inputs: "many",
+    accept: "image/png,image/jpeg,image/webp",
+  },
+  {
     slug: "pdf-to-jpg",
-    name: "PDF to images",
-    description: "Render each page as a high-resolution PNG image.",
+    name: "PDF to JPG",
+    description: "Render each PDF page as a downloadable JPG image.",
     group: "convert",
     icon: "ImageDown",
     inputs: "one",
@@ -92,7 +110,7 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     slug: "page-numbers",
-    name: "Add page numbers",
+    name: "Page Numbers",
     description: "Stamp sequential numbers along the bottom of every page.",
     group: "edit",
     icon: "Hash",
@@ -101,7 +119,7 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     slug: "watermark-pdf",
-    name: "Add watermark",
+    name: "Watermark",
     description: "Lay diagonal text across each page, e.g. CONFIDENTIAL.",
     group: "edit",
     icon: "Droplets",
@@ -116,6 +134,16 @@ export const TOOLS: ToolMeta[] = [
     icon: "Tags",
     inputs: "one",
     accept: "application/pdf",
+  },
+  {
+    slug: "protect-pdf",
+    name: "Protect PDF",
+    description: "Password protection is not configured for this browser-only workspace.",
+    group: "secure",
+    icon: "ShieldAlert",
+    inputs: "one",
+    accept: "application/pdf",
+    serverRequired: true,
   },
 ];
 
