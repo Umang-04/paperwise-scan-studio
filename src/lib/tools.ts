@@ -28,6 +28,15 @@ export const TOOLS: ToolMeta[] = [
     accept: "application/pdf",
   },
   {
+    slug: "extract-pages",
+    name: "Extract Pages",
+    description: "Choose specific pages and save them as a separate PDF.",
+    group: "organise",
+    icon: "Files",
+    inputs: "one",
+    accept: "application/pdf",
+  },
+  {
     slug: "rotate-pdf",
     name: "Rotate PDF",
     description: "Turn every page 90, 180 or 270 degrees.",
@@ -56,10 +65,19 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     slug: "jpg-to-pdf",
-    name: "Images to PDF",
+    name: "JPG to PDF",
     description: "Turn JPG or PNG images into a single paged PDF.",
     group: "convert",
     icon: "Image",
+    inputs: "many",
+    accept: "image/png,image/jpeg,image/webp",
+  },
+  {
+    slug: "images-to-pdf",
+    name: "Images to PDF",
+    description: "Combine JPG, JPEG, PNG or WebP images into one multi-page PDF.",
+    group: "convert",
+    icon: "Images",
     inputs: "many",
     accept: "image/png,image/jpeg,image/webp",
   },
@@ -116,6 +134,16 @@ export const TOOLS: ToolMeta[] = [
     icon: "Tags",
     inputs: "one",
     accept: "application/pdf",
+  },
+  {
+    slug: "protect-pdf",
+    name: "Protect PDF",
+    description: "Password protection is not configured for this browser-only workspace.",
+    group: "secure",
+    icon: "ShieldAlert",
+    inputs: "one",
+    accept: "application/pdf",
+    serverRequired: true,
   },
 ];
 

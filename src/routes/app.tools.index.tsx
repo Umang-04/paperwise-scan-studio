@@ -3,6 +3,7 @@ import * as Icons from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { PageHeader } from "@/components/page-header";
+import { BrandLockup } from "@/components/brand";
 import { Input } from "@/components/ui/input";
 import { TOOLS, TOOL_GROUP_LABELS } from "@/lib/tools";
 import type { ToolGroup } from "@/lib/types";
@@ -51,10 +52,13 @@ function ToolsPage() {
 
   return (
     <div>
+      <Link to="/app/scan" aria-label="PDFCreature" className="mb-5 inline-flex">
+        <BrandLockup />
+      </Link>
       <PageHeader
         eyebrow="Toolkit"
-        title="PDF tools"
-        description="Every tool below runs entirely in this browser tab — your files are never uploaded."
+        title="PDFCreature Tools"
+        description="Choose a tool to work with your PDF or images."
         actions={
           <Input
             value={query}

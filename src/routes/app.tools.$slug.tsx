@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { FileDrop } from "@/components/file-drop";
+import { BrandLockup } from "@/components/brand";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -119,6 +120,12 @@ function ToolPage() {
           setResult({ kind: "pdf", bytes: await extractPages(primary!, indices), name: `${base}-pages` });
           break;
         }
+        case "extract-pages": {
+          const total = await pdfPageCount(primary!);
+          const indices = parsePageRanges(range, total);
+          setResult({ kind: "pdf", bytes: await extractPages(primary!, indices), name: `${base}-pages` });
+          break;
+        }
         case "remove-pages": {
           const total = await pdfPageCount(primary!);
           const indices = parsePageRanges(range, total);
@@ -139,7 +146,8 @@ function ToolPage() {
           });
           break;
         }
-        case "jpg-to-pdf": {
+        case "jpg-to-pdf":
+        case "images-to-pdf": {
           const images: string[] = [];
           for (const file of files) images.push(await fileToDataUrl(file));
           setResult({ kind: "pdf", bytes: await imagesToPdf(images), name: `${base}-images` });
@@ -225,7 +233,18 @@ function ToolPage() {
         </Link>
       </Button>
 
+      <Link to="/app/scan" aria-label="PDFCreature" className="mb-5 inline-flex">
+        <BrandLockup />
+      </Link>
+
       <PageHeader eyebrow="PDF tool" title={tool.name} description={tool.description} />
+
+      {tool.serverRequired && (
+        <div className="mb-5 border-l-2 border-primary bg-surface-2 px-4 py-3 text-sm">
+          <p className="font-semibold">Configuration required</p>
+          <p className="mt-1 text-muted-foreground">Password protection is not available in the current PDF engine. Your file is not changed or uploaded.</p>
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
@@ -315,7 +334,7 @@ function ToolPage() {
         <div className="space-y-5 rounded-2xl border border-border bg-card p-5">
           <h2 className="font-display text-base font-semibold">Options</h2>
 
-          {(tool.slug === "split-pdf" || tool.slug === "remove-pages") && (
+          {(tool.slug === "split-pdf" || tool.slug === "extract-pages" || tool.slug === "remove-pages") && (
             <div className="space-y-1.5">
               <Label htmlFor="range">Pages</Label>
               <Input id="range" value={range} onChange={(e) => setRange(e.target.value)} />
@@ -384,7 +403,7 @@ function ToolPage() {
             </p>
           )}
 
-          <Button className="w-full" disabled={!files.length || busy} onClick={() => void run()}>
+          <Button className="w-full" disabled={!files.length || busy || Boolean(tool.serverRequired)} onClick={() => void run()}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />}
             Run {tool.name}
           </Button>
