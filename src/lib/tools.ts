@@ -47,7 +47,7 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     slug: "remove-pages",
-    name: "Delete pages",
+    name: "Delete Pages",
     description: "Drop the pages you don't need and keep the rest.",
     group: "organise",
     icon: "FileMinus",
@@ -84,7 +84,7 @@ export const TOOLS: ToolMeta[] = [
   {
     slug: "pdf-to-jpg",
     name: "PDF to JPG",
-    description: "Render each page as a high-resolution PNG image.",
+    description: "Render each PDF page as a downloadable JPG image.",
     group: "convert",
     icon: "ImageDown",
     inputs: "one",
@@ -110,7 +110,7 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     slug: "page-numbers",
-    name: "Add page numbers",
+    name: "Page Numbers",
     description: "Stamp sequential numbers along the bottom of every page.",
     group: "edit",
     icon: "Hash",
@@ -119,7 +119,7 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     slug: "watermark-pdf",
-    name: "Add watermark",
+    name: "Watermark",
     description: "Lay diagonal text across each page, e.g. CONFIDENTIAL.",
     group: "edit",
     icon: "Droplets",

@@ -168,7 +168,15 @@ function ToolPage() {
             quality: 0.92,
             onProgress: (done, total) => setProgress(`Rendering page ${done} of ${total}…`),
           });
-          setResult({ kind: "images", images: pages.map((p) => p.image), name: base });
+          const { processImage } = await import("@/lib/image");
+          const images: string[] = [];
+          for (const page of pages) {
+            const converted = await processImage(page.image, {
+              filter: "original", rotation: 0, brightness: 0, contrast: 1, maxSize: 4096, quality: 0.92,
+            });
+            images.push(converted.dataUrl);
+          }
+          setResult({ kind: "images", images, name: base });
           break;
         }
         case "pdf-to-text": {
@@ -404,7 +412,7 @@ function ToolPage() {
             </div>
           )}
 
-          {["merge-pdf", "reverse-pdf", "jpg-to-pdf", "pdf-to-jpg", "pdf-to-text"].includes(
+          {["merge-pdf", "reverse-pdf", "jpg-to-pdf", "images-to-pdf", "pdf-to-jpg", "pdf-to-text"].includes(
             tool.slug,
           ) && (
             <p className="text-sm text-muted-foreground">
@@ -418,10 +426,9 @@ function ToolPage() {
           </Button>
           {progress && <p className="text-center text-xs text-muted-foreground">{progress}</p>}
 
-          <div className="rounded-xl border border-border bg-surface-2 p-3 text-xs text-muted-foreground">
-            Password protection and Office conversions need a server-side engine, which this project
-            has not been configured with. Those tools are not listed.
-          </div>
+          {!tool.serverRequired && <div className="rounded-xl border border-border bg-surface-2 p-3 text-xs text-muted-foreground">
+            Processing happens on this device. The original file remains unchanged.
+          </div>}
         </div>
       </div>
 
