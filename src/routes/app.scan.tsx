@@ -520,7 +520,7 @@ function ScanPage() {
       {/* TOP BAR */}
       <header className="flex h-14 shrink-0 items-center justify-between gap-3 px-3">
         <Button asChild variant="ghost" size="icon" className="rounded-full text-camera-foreground hover:bg-camera-panel">
-          <Link to="/app" aria-label="Back to dashboard">
+          <Link to="/app/files" aria-label="Open PDFCreature Files">
             <Home className="size-5" />
           </Link>
         </Button>
@@ -663,7 +663,7 @@ function ScanPage() {
                   className="text-camera-foreground/80 hover:bg-camera-panel"
                   onClick={() => fileRef.current?.click()}
                 >
-                  <ImageIcon className="size-4" /> Import an image
+                  <ImageIcon className="size-4" /> Import Images
                 </Button>
               </>
             )}
