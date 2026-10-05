@@ -149,7 +149,16 @@ function ToolPage() {
         case "jpg-to-pdf":
         case "images-to-pdf": {
           const images: string[] = [];
-          for (const file of files) images.push(await fileToDataUrl(file));
+          for (const file of files) {
+            if (file.type === "image/webp") {
+              const { processImage } = await import("@/lib/image");
+              images.push((await processImage(await fileToDataUrl(file), {
+                filter: "original", rotation: 0, brightness: 0, contrast: 1, maxSize: 4096, quality: 0.95,
+              })).dataUrl);
+            } else {
+              images.push(await fileToDataUrl(file));
+            }
+          }
           setResult({ kind: "pdf", bytes: await imagesToPdf(images), name: `${base}-images` });
           break;
         }

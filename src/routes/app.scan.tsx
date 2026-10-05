@@ -279,7 +279,7 @@ function ScanPage() {
   const onImport = (files: FileList | null) => {
     const selected = Array.from(files ?? []);
     if (!selected.length) return;
-    const valid = selected.filter((file) => /^image\/(jpeg|png|webp)$/.test(file.type));
+    const valid = selected.filter((file) => /^image\/(jpeg|jpg|png|webp)$/i.test(file.type));
     if (valid.length !== selected.length) toast.error("Some files were skipped. Choose JPG, JPEG, PNG or WebP images.");
     if (!valid.length) return;
     if (valid.length > 1) toast.success(`${valid.length} images selected`);
@@ -634,7 +634,7 @@ function ScanPage() {
                 <ScanLine className="size-9 text-camera-foreground/50" />
                 <p className="max-w-xs text-base font-medium">
                   {cameraState === "denied"
-                    ? "Camera access is required to scan documents."
+                    ? "Go to system settings to allow access to camera."
                     : cameraState === "unavailable"
                       ? "Camera is not available on this device."
                       : "The camera couldn't start."}
@@ -741,7 +741,7 @@ function ScanPage() {
             <div className="grid grid-cols-5 items-center gap-1 px-3">
               <button
                 type="button"
-                aria-label="Import an image"
+                aria-label="Import Images"
                 onClick={() => fileRef.current?.click()}
                 className={cn(iconBtn, "bg-camera text-camera-foreground/80")}
               >
@@ -924,7 +924,7 @@ function ScanPage() {
       <input
         ref={fileRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/jpeg,image/jpg,image/png,image/webp"
         multiple
         className="hidden"
         onChange={(e) => {

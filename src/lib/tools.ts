@@ -83,7 +83,7 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     slug: "pdf-to-jpg",
-    name: "PDF to images",
+    name: "PDF to JPG",
     description: "Render each page as a high-resolution PNG image.",
     group: "convert",
     icon: "ImageDown",
