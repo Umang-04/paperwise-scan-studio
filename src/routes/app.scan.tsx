@@ -30,7 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { uid } from "@/lib/format";
 import { useActiveDocs, useLibrary } from "@/lib/store";
-import type { FilterId } from "@/lib/types";
+import type { Doc, FilterId } from "@/lib/types";
 import { cn } from "@/lib/utils";
 // Type-only import: the crop/PDF/image modules are loaded on demand.
 import type { Quad } from "@/lib/crop";
@@ -110,7 +110,7 @@ function ScanPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [filterPreview, setFilterPreview] = useState<string | null>(null);
   const [name, setName] = useState("Scan");
-  const [createdDoc, setCreatedDoc] = useState<import("@/lib/types").Doc | null>(null);
+  const [createdDoc, setCreatedDoc] = useState<Doc | null>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -284,11 +284,8 @@ function ScanPage() {
     if (!valid.length) return;
     if (valid.length > 1) toast.success(`${valid.length} images selected`);
     setRetakeIndex(null);
-    setPages((prev) => {
-      const start = prev.length;
-      setCurrent(start);
-      return [...prev, ...valid.map((file) => ({ id: uid("raw"), src: URL.createObjectURL(file), filter: "original" as FilterId }))];
-    });
+    setCurrent(pages.length + valid.length - 1);
+    setPages((prev) => [...prev, ...valid.map((file) => ({ id: uid("raw"), src: URL.createObjectURL(file), filter: "original" as FilterId }))]);
     setView("review");
   };
 
@@ -590,7 +587,7 @@ function ScanPage() {
                 anchor.href = url;
                 anchor.download = `${createdDoc.name || "scan"}.pdf`;
                 anchor.click();
-                URL.revokeObjectURL(url);
+                window.setTimeout(() => URL.revokeObjectURL(url), 1000);
               }}>Download</Button>
               <Button variant="secondary" onClick={() => {
                 if (!navigator.share || !createdDoc.pdfData) { toast.info("Sharing is not available in this browser."); return; }
@@ -601,6 +598,7 @@ function ScanPage() {
                 void navigator.share({ files: [file], title: createdDoc.name }).catch(() => toast.info("Sharing was cancelled."));
               }}>Share</Button>
               <Button variant="secondary" onClick={() => {
+                pages.forEach((p) => revoke(p.src));
                 setCreatedDoc(null);
                 setPages([]);
                 setCurrent(0);
@@ -608,7 +606,8 @@ function ScanPage() {
                 setView("camera");
                 void startCamera(facing);
               }}>Scan another</Button>
-              <Button variant="ghost" onClick={() => void navigate({ to: "/app/files" })}>PDFCreature Files</Button>
+              <span className="basis-full text-xs text-camera-foreground/70">Saved to PDFCreature Files</span>
+              <Button variant="ghost" onClick={() => void navigate({ to: "/app/files" })}>View PDFCreature Files</Button>
             </div>
           </div>
         )}
@@ -649,7 +648,10 @@ function ScanPage() {
                   <Button
                     size="lg"
                     className="h-12 rounded-full px-8 text-base"
-                    onClick={() => void startCamera(facing)}
+                    onClick={() => {
+                      if (cameraState === "denied") toast.info("Allow camera access in your browser’s site settings, then try again.");
+                      void startCamera(facing);
+                    }}
                   >
                     {cameraState === "denied" ? "Open Settings" : (
                       <>
@@ -663,7 +665,7 @@ function ScanPage() {
                   className="text-camera-foreground/80 hover:bg-camera-panel"
                   onClick={() => fileRef.current?.click()}
                 >
-                  <ImageIcon className="size-4" /> Import Images
+                  <ImageIcon className="size-4" /> Gallery
                 </Button>
               </>
             )}
@@ -741,7 +743,7 @@ function ScanPage() {
             <div className="grid grid-cols-5 items-center gap-1 px-3">
               <button
                 type="button"
-                aria-label="Import Images"
+                aria-label="Open image Gallery"
                 onClick={() => fileRef.current?.click()}
                 className={cn(iconBtn, "bg-camera text-camera-foreground/80")}
               >

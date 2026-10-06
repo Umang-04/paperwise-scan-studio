@@ -15,12 +15,12 @@ export const Route = createFileRoute("/app/tools/")({
       {
         name: "description",
         content:
-          "Merge, split, rotate, compress, watermark, number pages, convert images and extract text — twelve PDF tools that run in your browser.",
+          "Merge, split, rotate, compress, watermark, number pages, convert images and extract text with PDFCreature tools.",
       },
       { property: "og:title", content: "PDF tools — PDFCreature Docs" },
       {
         property: "og:description",
-        content: "Twelve in-browser PDF tools: merge, split, rotate, compress, watermark and more.",
+        content: "PDFCreature tools for merging, splitting, rotating, compressing and converting PDFs.",
       },
     ],
   }),
