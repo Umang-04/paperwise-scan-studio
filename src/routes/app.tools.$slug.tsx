@@ -77,8 +77,6 @@ function ToolPage() {
   const [prefix, setPrefix] = useState("");
   const [meta, setMeta] = useState({ title: "", author: "", subject: "", keywords: "" });
 
-  const primary = files[0];
-
   const onFiles = async (list: File[]) => {
     setFiles(list);
     setResult(null);
@@ -102,12 +100,13 @@ function ToolPage() {
   };
 
   const run = async () => {
-    if (!files.length) return;
+    const inputFile = files[0];
+    if (!inputFile) return;
     setBusy(true);
     setResult(null);
     setProgress(null);
     try {
-      const base = slugifyName(primary?.name ?? "document");
+      const base = slugifyName(inputFile.name || "document");
       switch (tool.slug) {
         case "merge-pdf": {
           if (files.length < 2) throw new Error("Pick at least two PDFs to merge.");
@@ -115,33 +114,33 @@ function ToolPage() {
           break;
         }
         case "split-pdf": {
-          const total = await pdfPageCount(primary!);
+          const total = await pdfPageCount(inputFile);
           const indices = parsePageRanges(range, total);
-          setResult({ kind: "pdf", bytes: await extractPages(primary!, indices), name: `${base}-pages` });
+          setResult({ kind: "pdf", bytes: await extractPages(inputFile, indices), name: `${base}-pages` });
           break;
         }
         case "extract-pages": {
-          const total = await pdfPageCount(primary!);
+          const total = await pdfPageCount(inputFile);
           const indices = parsePageRanges(range, total);
-          setResult({ kind: "pdf", bytes: await extractPages(primary!, indices), name: `${base}-pages` });
+          setResult({ kind: "pdf", bytes: await extractPages(inputFile, indices), name: `${base}-pages` });
           break;
         }
         case "remove-pages": {
-          const total = await pdfPageCount(primary!);
+          const total = await pdfPageCount(inputFile);
           const indices = parsePageRanges(range, total);
-          setResult({ kind: "pdf", bytes: await removePages(primary!, indices), name: `${base}-trimmed` });
+          setResult({ kind: "pdf", bytes: await removePages(inputFile, indices), name: `${base}-trimmed` });
           break;
         }
         case "reverse-pdf": {
-          const total = await pdfPageCount(primary!);
+          const total = await pdfPageCount(inputFile);
           const order = Array.from({ length: total }, (_, i) => total - 1 - i);
-          setResult({ kind: "pdf", bytes: await reorderPdf(primary!, order), name: `${base}-reversed` });
+          setResult({ kind: "pdf", bytes: await reorderPdf(inputFile, order), name: `${base}-reversed` });
           break;
         }
         case "rotate-pdf": {
           setResult({
             kind: "pdf",
-            bytes: await rotatePdfPages(primary!, parseInt(angle, 10) || 90),
+            bytes: await rotatePdfPages(inputFile, parseInt(angle, 10) || 90),
             name: `${base}-rotated`,
           });
           break;
@@ -163,7 +162,7 @@ function ToolPage() {
           break;
         }
         case "pdf-to-jpg": {
-          const pages = await renderPdf(primary!, {
+          const pages = await renderPdf(inputFile, {
             scale: 2,
             quality: 0.92,
             onProgress: (done, total) => setProgress(`Rendering page ${done} of ${total}…`),
@@ -180,7 +179,7 @@ function ToolPage() {
           break;
         }
         case "pdf-to-text": {
-          const text = await extractPdfText(primary!);
+          const text = await extractPdfText(inputFile);
           if (!text.replace(/--- Page \d+ ---/g, "").trim()) {
             throw new Error("This PDF has no text layer — run it through OCR instead.");
           }
@@ -188,14 +187,14 @@ function ToolPage() {
           break;
         }
         case "compress-pdf": {
-          const bytes = await compressPdf(primary!, parseFloat(quality) || 0.6, (done, total) =>
+          const bytes = await compressPdf(inputFile, parseFloat(quality) || 0.6, (done, total) =>
             setProgress(`Re-encoding page ${done} of ${total}…`),
           );
           setResult({ kind: "pdf", bytes, name: `${base}-compressed` });
           break;
         }
         case "page-numbers": {
-          const bytes = await addPageNumbers(primary!, prefix ? { prefix } : {});
+          const bytes = await addPageNumbers(inputFile, prefix ? { prefix } : {});
           setResult({ kind: "pdf", bytes, name: `${base}-numbered` });
           break;
         }
@@ -203,7 +202,7 @@ function ToolPage() {
           if (!watermark.trim()) throw new Error("Enter the watermark text.");
           setResult({
             kind: "pdf",
-            bytes: await watermarkPdf(primary!, watermark.trim()),
+            bytes: await watermarkPdf(inputFile, watermark.trim()),
             name: `${base}-watermarked`,
           });
           break;
@@ -211,7 +210,7 @@ function ToolPage() {
         case "pdf-metadata": {
           setResult({
             kind: "pdf",
-            bytes: await writePdfMetadata(primary!, meta),
+            bytes: await writePdfMetadata(inputFile, meta),
             name: `${base}-metadata`,
           });
           break;
