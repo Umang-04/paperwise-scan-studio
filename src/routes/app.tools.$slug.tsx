@@ -263,7 +263,7 @@ function ToolPage() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      {!tool.serverRequired ? <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
           <FileDrop
             accept={tool.accept}
@@ -430,7 +430,7 @@ function ToolPage() {
             Processing happens on this device. The original file remains unchanged.
           </div>}
         </div>
-      </div>
+      </div> : null}
 
       <div className="mt-10">
         <h2 className="mb-3 font-display text-base font-semibold">Other tools</h2>

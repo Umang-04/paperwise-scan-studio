@@ -279,10 +279,12 @@ function ScanPage() {
   const onImport = (files: FileList | null) => {
     const selected = Array.from(files ?? []);
     if (!selected.length) return;
-    const valid = selected.filter((file) => /^image\/(jpeg|jpg|png|webp)$/i.test(file.type));
+    const valid = selected.filter((file) =>
+      /^image\/(jpeg|jpg|png|webp)$/i.test(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name),
+    );
     if (valid.length !== selected.length) toast.error("Some files were skipped. Choose JPG, JPEG, PNG or WebP images.");
     if (!valid.length) return;
-    if (valid.length > 1) toast.success(`${valid.length} images selected`);
+    toast.success(`${valid.length} image${valid.length === 1 ? "" : "s"} selected`);
     setRetakeIndex(null);
     setCurrent(pages.length + valid.length - 1);
     setPages((prev) => [...prev, ...valid.map((file) => ({ id: uid("raw"), src: URL.createObjectURL(file), filter: "original" as FilterId }))]);
@@ -595,6 +597,10 @@ function ScanPage() {
                 const bytes = new Uint8Array(data.length);
                 for (let i = 0; i < data.length; i += 1) bytes[i] = data.charCodeAt(i);
                 const file = new File([bytes], `${createdDoc.name || "scan"}.pdf`, { type: "application/pdf" });
+                if (navigator.canShare && !navigator.canShare({ files: [file] })) {
+                  toast.info("This browser cannot share PDF files. Download the PDF instead.");
+                  return;
+                }
                 void navigator.share({ files: [file], title: createdDoc.name }).catch(() => toast.info("Sharing was cancelled."));
               }}>Share</Button>
               <Button variant="secondary" onClick={() => {
