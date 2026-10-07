@@ -25,6 +25,8 @@ export const Route = createFileRoute("/auth")({
         property: "og:description",
         content: "Access your PDFCreature Docs profile. Documents never leave your browser.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,

@@ -34,6 +34,8 @@ export const Route = createFileRoute("/app/sign")({
         property: "og:description",
         content: "Draw a signature and place text, initials and dates onto any PDF page.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SignPage,

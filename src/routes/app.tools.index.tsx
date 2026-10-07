@@ -22,6 +22,8 @@ export const Route = createFileRoute("/app/tools/")({
         property: "og:description",
         content: "PDFCreature tools for merging, splitting, rotating, compressing and converting PDFs.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ToolsPage,

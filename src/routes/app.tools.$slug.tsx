@@ -51,6 +51,8 @@ export const Route = createFileRoute("/app/tools/$slug")({
         { name: "description", content: tool.description },
         { property: "og:title", content: `${tool.name} — PDFCreature Docs` },
         { property: "og:description", content: tool.description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
       ],
     };
   },
