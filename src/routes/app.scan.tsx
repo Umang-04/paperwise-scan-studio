@@ -120,7 +120,7 @@ function ScanPage() {
   const pagesRef = useRef<Page[]>([]);
   pagesRef.current = pages;
 
-  const modeMeta = MODES.find((m) => m.id === mode) ?? MODES[2]!;
+  const modeMeta = MODES.find((m) => m.id === mode) ?? { id: "document", label: "Document", aspect: 1 / 1.414, autoDetect: true, name: "Scan" };
   const page = pages[current];
 
   // ---------- Camera ----------
@@ -337,8 +337,10 @@ function ScanPage() {
     if (target < 0 || target >= pages.length) return;
     setPages((prev) => {
       const next = [...prev];
-      const a = next[current]!;
-      next[current] = next[target]!;
+      const a = next[current];
+      const b = next[target];
+      if (!a || !b) return prev;
+      next[current] = b;
       next[target] = a;
       return next;
     });
@@ -519,7 +521,7 @@ function ScanPage() {
       {/* TOP BAR */}
       <header className="flex h-14 shrink-0 items-center justify-between gap-3 px-3">
         <Button asChild variant="ghost" size="icon" className="rounded-full text-camera-foreground hover:bg-camera-panel">
-          <Link to="/app/files" aria-label="Open PDFCreature Files">
+          <Link to="/" aria-label="Back to PDFCreature">
             <Home className="size-5" />
           </Link>
         </Button>
@@ -614,6 +616,7 @@ function ScanPage() {
               }}>Scan another</Button>
               <span className="basis-full text-xs text-camera-foreground/70">Saved to PDFCreature Files</span>
               <Button variant="ghost" onClick={() => void navigate({ to: "/app/files" })}>View PDFCreature Files</Button>
+              <Button variant="ghost" onClick={() => void navigate({ to: "/" })}>Back to PDFCreature</Button>
             </div>
           </div>
         )}
@@ -671,7 +674,7 @@ function ScanPage() {
                   className="text-camera-foreground/80 hover:bg-camera-panel"
                   onClick={() => fileRef.current?.click()}
                 >
-                  <ImageIcon className="size-4" /> Gallery
+                  <ImageIcon className="size-4" /> Import Images
                 </Button>
               </>
             )}
@@ -836,7 +839,7 @@ function ScanPage() {
 
         {view === "review" && page && (
           <div className="space-y-3 px-4">
-            <p className="text-xs text-camera-foreground/70">{pages.length} {pages.length === 1 ? "image" : "images"} selected</p>
+            <p className="text-xs text-camera-foreground/70">Scan complete · {pages.length} {pages.length === 1 ? "image" : "images"} selected</p>
             <div className="flex gap-2 overflow-x-auto pb-1">
               {pages.map((p, i) => (
                 <button
@@ -904,12 +907,12 @@ function ScanPage() {
               </Button>
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Input
                 aria-label="Document name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-10 min-w-0 flex-1"
+                className="h-10 min-w-0 basis-full sm:basis-auto sm:flex-1"
               />
               <Button
                 variant="secondary"

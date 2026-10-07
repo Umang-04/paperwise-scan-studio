@@ -1,7 +1,9 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 /** Original PDFCreature mark: a folded document sheet with a friendly eye. */
 export function BrandMark({ className }: { className?: string }) {
+  const gradientId = useId();
   return (
     <svg
       viewBox="0 0 48 48"
@@ -10,14 +12,14 @@ export function BrandMark({ className }: { className?: string }) {
       className={cn("size-8", className)}
     >
       <defs>
-        <linearGradient id="pdfcreature-mark" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="var(--brand)" />
           <stop offset="100%" stopColor="var(--brand-soft)" />
         </linearGradient>
       </defs>
       <path
         d="M11 6.5h17.5L38 16v25.5H11z"
-        fill="url(#pdfcreature-mark)"
+        fill={`url(#${gradientId})`}
         stroke="none"
         rx="3"
       />

@@ -32,7 +32,7 @@ const NAV: NavItem[] = [
   { to: "/app/files", label: "Files", icon: FolderOpen },
   { to: "/app/tools", label: "PDF tools", icon: Wrench },
   { to: "/app/ocr", label: "OCR", icon: ScanText },
-  { to: "/app/assistant", label: "Assistant", icon: Bot },
+   { to: "/app/assistant", label: "AI Assistant", icon: Bot },
   { to: "/app/sign", label: "Fill & sign", icon: FileSignature },
   { to: "/app/settings", label: "Settings", icon: Settings },
 ];
