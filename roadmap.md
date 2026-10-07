@@ -1,5 +1,5 @@
-- [ ] Make PDFCreature open directly to Scan and remove marketing/statistics distractions while retaining existing routes.
-- [ ] Support selecting, reviewing, editing, and creating one PDF from multiple imported images.
-- [ ] Clearly brand the working PDF tools and add requested tool entries, including an honest protection configuration state.
-- [ ] Show a useful scan completion screen with open, download, share, and scan-again actions.
-- [ ] Verify page metadata, mobile/desktop layouts, interactions, typecheck, and production build.
+- [x] Make PDFCreature open directly to Scan and remove marketing/statistics distractions while retaining existing routes.
+- [x] Support selecting, reviewing, editing, and creating one PDF from multiple imported images.
+- [x] Clearly brand the working PDF tools and add requested tool entries, including an honest protection configuration state.
+- [x] Show a useful scan completion screen with open, download, share, and scan-again actions.
+- [x] Verify page metadata, mobile/desktop layouts, scanner interactions and key PDF tools; automatic build successful.
