@@ -36,6 +36,8 @@ export const Route = createFileRoute("/app/ocr")({
         property: "og:description",
         content: "On-device OCR in 11 languages, with editable text output.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: OcrPage,

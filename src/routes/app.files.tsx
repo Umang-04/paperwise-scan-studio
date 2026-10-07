@@ -44,6 +44,8 @@ export const Route = createFileRoute("/app/files")({
         property: "og:description",
         content: "Folders, favourites, trash and search for your on-device document library.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: FilesPage,

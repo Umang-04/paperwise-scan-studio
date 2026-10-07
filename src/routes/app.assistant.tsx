@@ -37,6 +37,8 @@ export const Route = createFileRoute("/app/assistant")({
         property: "og:description",
         content: "Summaries, key points, dates, amounts, translation and Q&A for your documents.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AssistantPage,

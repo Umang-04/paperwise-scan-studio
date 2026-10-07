@@ -37,6 +37,8 @@ export const Route = createFileRoute("/app/settings")({
         property: "og:description",
         content: "Theme, scan filters, OCR language, export quality and storage controls.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SettingsPage,

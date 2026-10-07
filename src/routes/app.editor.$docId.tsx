@@ -43,6 +43,8 @@ export const Route = createFileRoute("/app/editor/$docId")({
         property: "og:description",
         content: "Preview, rotate, rename and export a document from your private library.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: EditorPage,
