@@ -14,13 +14,105 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      ai_usage: {
+        Row: {
+          request_count: number
+          user_id: string
+          window_start: string
+        }
+        Insert: {
+          request_count?: number
+          user_id: string
+          window_start?: string
+        }
+        Update: {
+          request_count?: number
+          user_id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      documents: {
+        Row: {
+          content_hash: string
+          created_at: string
+          id: string
+          local_id: string
+          mime_type: string
+          name: string
+          original_filename: string
+          page_count: number
+          processing_status: string
+          size_bytes: number
+          source: string
+          storage_path: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content_hash: string
+          created_at?: string
+          id?: string
+          local_id: string
+          mime_type?: string
+          name: string
+          original_filename: string
+          page_count: number
+          processing_status?: string
+          size_bytes: number
+          source: string
+          storage_path: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          content_hash?: string
+          created_at?: string
+          id?: string
+          local_id?: string
+          mime_type?: string
+          name?: string
+          original_filename?: string
+          page_count?: number
+          processing_status?: string
+          size_bytes?: number
+          source?: string
+          storage_path?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      consume_pdfcreature_ai_request: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
