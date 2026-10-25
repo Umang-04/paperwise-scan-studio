@@ -3,3 +3,9 @@
 - [x] Clearly brand the working PDF tools and add requested tool entries, including an honest protection configuration state.
 - [x] Show a useful scan completion screen with open, download, share, and scan-again actions.
 - [x] Verify page metadata, mobile/desktop layouts, scanner interactions and key PDF tools; automatic build successful.
+- [ ] Verify hosted connection and configure complete email authentication.
+- [ ] Add private profiles, document metadata and owner-only cloud storage.
+- [ ] Add explicit cloud saving, paginated cloud files and cross-device readback.
+- [ ] Add account management and secure account deletion.
+- [ ] Secure document chat with grounded passages, authentication and usage limits.
+- [ ] Verify auth, storage isolation, scanner preservation and preview build; report unverified email/device checks.
