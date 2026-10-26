@@ -1,149 +1,17 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Loader2 } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
-
-import { BrandLockup } from "@/components/brand";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useAuth } from "@/hooks/use-auth";
-
-export const Route = createFileRoute("/auth")({
-  head: () => ({
-    meta: [
-      { title: "Sign in — PDFCreature Docs" },
-      {
-        name: "description",
-        content:
-          "Sign in or create a PDFCreature Docs account to keep your profile and settings across devices. Documents always stay on your device.",
-      },
-      { property: "og:title", content: "Sign in — PDFCreature Docs" },
-      {
-        property: "og:description",
-        content: "Access your PDFCreature Docs profile. Documents never leave your browser.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  component: AuthPage,
-});
-
-function AuthPage() {
-  const { signIn, signUp } = useAuth();
-  const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
-  const run = async (mode: "in" | "up") => {
-    if (!email || password.length < 6) {
-      toast.error("Enter an email and a password of at least 6 characters.");
-      return;
-    }
-    setBusy(true);
-    try {
-      if (mode === "in") {
-        await signIn(email, password);
-        toast.success("Welcome back.");
-        void navigate({ to: "/app" });
-      } else {
-        await signUp(email, password, name);
-        toast.success("Account created. Check your inbox to confirm your email.");
-      }
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Authentication failed");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
-      <Link to="/" className="mb-8">
-        <BrandLockup />
-      </Link>
-
-      <Card className="w-full max-w-md border-border bg-card">
-        <CardHeader>
-          <h1 className="font-display text-xl font-semibold">Your PDFCreature profile</h1>
-
-
-          <CardDescription>
-            Signing in syncs preferences only. Documents stay in this browser.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="in">
-            <TabsList className="w-full">
-              <TabsTrigger value="in" className="flex-1">
-                Sign in
-              </TabsTrigger>
-              <TabsTrigger value="up" className="flex-1">
-                Create account
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="in" className="mt-5 space-y-4">
-              <Field id="in-email" label="Email" type="email" value={email} onChange={setEmail} />
-              <Field
-                id="in-password"
-                label="Password"
-                type="password"
-                value={password}
-                onChange={setPassword}
-              />
-              <Button className="w-full" disabled={busy} onClick={() => void run("in")}>
-                {busy && <Loader2 className="size-4 animate-spin" />} Sign in
-              </Button>
-            </TabsContent>
-
-            <TabsContent value="up" className="mt-5 space-y-4">
-              <Field id="up-name" label="Full name" type="text" value={name} onChange={setName} />
-              <Field id="up-email" label="Email" type="email" value={email} onChange={setEmail} />
-              <Field
-                id="up-password"
-                label="Password"
-                type="password"
-                value={password}
-                onChange={setPassword}
-              />
-              <Button className="w-full" disabled={busy} onClick={() => void run("up")}>
-                {busy && <Loader2 className="size-4 animate-spin" />} Create account
-              </Button>
-            </TabsContent>
-          </Tabs>
-
-          <Button asChild variant="ghost" className="mt-4 w-full">
-            <Link to="/app">Continue without an account</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
-function Field({
-  id,
-  label,
-  type,
-  value,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  type: string;
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} type={type} value={value} onChange={(e) => onChange(e.target.value)} />
-    </div>
-  );
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { BrandLockup } from '@/components/brand';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useAuth } from '@/hooks/use-auth';
+import { supabase } from '@/integrations/supabase/client';
+import { validateSignup } from '@/lib/auth-rules';
+export const Route=createFileRoute('/auth')({head:()=>({meta:[{title:'Your account — PDFCreature Docs'},{name:'description',content:'Sign in, create an account or recover your password for private cloud files.'},{property:'og:title',content:'Your account — PDFCreature Docs'},{property:'og:description',content:'Secure access to your profile and optional private cloud documents.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:AuthPage});
+function AuthPage(){
+ const {signIn,signUp,user,loading}=useAuth();const navigate=useNavigate();
+ const [mode,setMode]=useState<'in'|'up'|'forgot'|'verify'>('in');const [email,setEmail]=useState('');const [name,setName]=useState('');const [password,setPassword]=useState('');const [confirm,setConfirm]=useState('');const [accepted,setAccepted]=useState(false);const [visible,setVisible]=useState(false);const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');const [resendAfter,setResendAfter]=useState(0);
+ async function submit(){setBusy(true);setMessage('');try{if(mode==='in'){await signIn(email,password);void navigate({to:'/app/files'});}else if(mode==='up'){validateSignup(password,confirm,accepted);await signUp(email,password,name);setMode('verify');setMessage('Check your email to confirm your account before signing in.');setResendAfter(Date.now()+60000);}else if(mode==='forgot'){const r=await supabase.auth.resetPasswordForEmail(email,{redirectTo:`${window.location.origin}/reset-password`});if(r.error)throw r.error;setMessage('If this email has an account, a reset link has been sent.');}}catch(e){setMessage(e instanceof Error?e.message:'Unable to connect. Try again.');}finally{setBusy(false);}}
+ return <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-5 py-10"><Link to="/"><BrandLockup/></Link><section className="w-full max-w-md space-y-5 rounded-lg border border-border bg-card p-6"><h1 className="font-display text-2xl">{mode==='up'?'Create your account':mode==='forgot'?'Forgot password':mode==='verify'?'Verify your email':'Welcome back'}</h1>{loading?<Loader2 className="animate-spin"/>:user?<><p>{user.email}</p><Button asChild><Link to="/app/files">Open your files</Link></Button></>:<><form onSubmit={e=>{e.preventDefault();void submit();}} className="space-y-4">{mode==='up'&&<><Label htmlFor="full-name">Full name</Label><Input id="full-name" value={name} onChange={e=>setName(e.target.value)} required maxLength={120}/></>}{mode!=='verify'&&<><Label htmlFor="email">Email address</Label><Input id="email" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required/></>}{(mode==='in'||mode==='up')&&<><Label htmlFor="password">Password</Label><div className="relative"><Input id="password" type={visible?'text':'password'} autoComplete={mode==='in'?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)} required className="pr-12"/><Button variant="ghost" size="icon" type="button" aria-label={visible?'Hide password':'Show password'} onClick={()=>setVisible(!visible)} className="absolute right-0 top-0">{visible?<EyeOff className="size-4"/>:<Eye className="size-4"/>}</Button></div></>}{mode==='up'&&<><p className="text-xs text-muted-foreground">{password.length>=12?'Strong':password.length>=8?'Good':'Use at least 8 characters'}</p><Label htmlFor="confirmation">Confirm password</Label><Input id="confirmation" type={visible?'text':'password'} value={confirm} onChange={e=>setConfirm(e.target.value)} required/><label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>I accept the <Link to="/terms" className="text-primary">Terms</Link> and <Link to="/privacy" className="text-primary">Privacy Policy</Link>.</span></label></>}{mode!=='verify'&&<Button type="submit" disabled={busy} className="w-full">{busy&&<Loader2 className="size-4 animate-spin"/>}{mode==='up'?'Create account':mode==='forgot'?'Send reset email':'Sign in'}</Button>}</form>{mode==='verify'&&<Button disabled={busy} onClick={async()=>{if(Date.now()<resendAfter){setMessage('Wait one minute before resending.');return;}setBusy(true);const r=await supabase.auth.resend({type:'signup',email,options:{emailRedirectTo:window.location.origin}});setMessage(r.error?r.error.message:'Verification email sent.');if(!r.error)setResendAfter(Date.now()+60000);setBusy(false);}}>Resend verification email</Button>}<div className="flex flex-wrap gap-2"><Button variant="ghost" onClick={()=>{setMode(mode==='in'?'up':'in');setMessage('');}}>{mode==='in'?'Create account':'Back to sign in'}</Button>{mode==='in'&&<Button variant="ghost" onClick={()=>setMode('forgot')}>Forgot password?</Button>}</div></>}{message&&<p role="status" className="text-sm">{message}</p>}<Button asChild variant="outline" className="w-full"><Link to="/app/scan">Continue on this device</Link></Button></section></main>;
 }
