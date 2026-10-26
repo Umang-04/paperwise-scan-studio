@@ -71,8 +71,7 @@ function AccountBlock() {
     return (
       <div className="rounded-xl border border-border bg-surface-2 p-3">
         <p className="text-xs text-muted-foreground">
-          Working locally. Sign in to keep a profile across devices — documents always stay on this
-          device.
+          Working locally. Sign in to explicitly save private cloud copies across devices.
         </p>
         <Button asChild size="sm" variant="secondary" className="mt-3 w-full">
           <Link to="/auth">

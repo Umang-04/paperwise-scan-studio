@@ -1,0 +1,12 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+export const Route=createFileRoute('/reset-password')({head:()=>({meta:[{title:'Reset password — PDFCreature Docs'},{name:'description',content:'Securely set a new PDFCreature account password.'},{property:'og:title',content:'Reset password — PDFCreature Docs'},{property:'og:description',content:'Recover access to your PDFCreature account.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:ResetPassword});
+function ResetPassword(){
+ const [valid,setValid]=useState(false);const [password,setPassword]=useState('');const [confirm,setConfirm]=useState('');const [message,setMessage]=useState('Checking recovery link…');const [busy,setBusy]=useState(false);
+ useEffect(()=>{const recovery=window.location.hash.includes('type=recovery');if(!recovery){setMessage('This recovery link is invalid or expired. Request a new reset email.');return;}void supabase.auth.getUser().then(({data,error})=>{setValid(Boolean(data.user)&&!error);setMessage(data.user&&!error?'Choose your new password.':'This recovery link is invalid or expired.');});},[]);
+ return <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-5"><h1 className="font-display text-2xl">Reset password</h1><p role="status">{message}</p>{valid&&<form className="space-y-4" onSubmit={async e=>{e.preventDefault();if(password.length<8||password!==confirm){setMessage('Use at least 8 characters and matching passwords.');return;}setBusy(true);const result=await supabase.auth.updateUser({password});setMessage(result.error?result.error.message:'Password updated. You can now sign in.');setBusy(false);if(!result.error)setValid(false);}}><Label htmlFor="new-password">New password</Label><Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} required/><Label htmlFor="confirm-password">Confirm password</Label><Input id="confirm-password" type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} required/><Button disabled={busy} type="submit">Save new password</Button></form>}<Button asChild variant="outline"><Link to="/auth">Back to sign in</Link></Button></main>;
+}

@@ -8,6 +8,13 @@
       "when": 1792938590265,
       "tag": "0000_private_documents_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792976641563,
+      "tag": "0001_ai_terminal_state",
+      "breakpoints": true
     }
   ]
 }

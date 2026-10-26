@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_service_state: {
+        Row: {
+          blocked_kind: string
+          blocked_message: string
+          id: number
+          updated_at: string
+        }
+        Insert: {
+          blocked_kind: string
+          blocked_message: string
+          id?: number
+          updated_at?: string
+        }
+        Update: {
+          blocked_kind?: string
+          blocked_message?: string
+          id?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ai_usage: {
         Row: {
           request_count: number

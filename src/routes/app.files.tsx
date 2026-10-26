@@ -3,6 +3,7 @@ import { FileText, FolderPlus, Loader2, Search, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { CloudFiles, SaveToCloud } from "@/components/cloud-files";
 import { DocCard } from "@/components/doc-card";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
@@ -37,12 +38,12 @@ export const Route = createFileRoute("/app/files")({
       {
         name: "description",
         content:
-          "Browse, search, star, organise into folders and restore documents. Everything is stored privately in your browser.",
+          "Browse, search, star, organise into folders and restore documents. Local files and explicitly saved private cloud copies.",
       },
       { property: "og:title", content: "Document library — PDFCreature Docs" },
       {
         property: "og:description",
-        content: "Folders, favourites, trash and search for your on-device document library.",
+        content: "Organize local files and access private cloud documents across devices.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -195,6 +196,8 @@ function FilesPage() {
         </div>
       )}
 
+      <CloudFiles />
+      <h2 className="mt-8 font-display text-xl">On this device</h2>
       <div className="mt-6">
         {!hydrated ? (
           <div className="flex items-center gap-2 py-16 text-sm text-muted-foreground">
@@ -232,6 +235,7 @@ function FilesPage() {
                 />
                 {!doc.trashed && (
                   <div className="flex flex-wrap gap-1.5">
+                    <SaveToCloud doc={doc} />
                     <Button
                       variant="ghost"
                       size="sm"
