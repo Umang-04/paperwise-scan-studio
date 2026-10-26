@@ -16,6 +16,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAuth } from "@/hooks/use-auth";
+import { Link } from "@tanstack/react-router";
 import { useLibraryHydration } from "@/hooks/use-library-hydration";
 import { aiStatus, askAi } from "@/lib/ai.functions";
 import { uid } from "@/lib/format";
@@ -58,6 +60,9 @@ const TASKS: { id: Task; label: string }[] = [
 
 function AssistantPage() {
   useLibraryHydration();
+  const { user } = useAuth();
+  const [consent,setConsent] = useState(false);
+  const [requestError,setRequestError] = useState("");
   const docs = useActiveDocs();
   const chats = useLibrary((s) => s.chats);
   const appendChat = useLibrary((s) => s.appendChat);
@@ -100,6 +105,8 @@ function AssistantPage() {
       toast.error(task === "question" ? "Type your question." : "Name the target language.");
       return;
     }
+    if(!user || !consent) { toast.error("Sign in and accept external AI processing first."); return; }
+    setRequestError("");
     setBusy(true);
     const label = TASKS.find((t) => t.id === task)?.label ?? task;
     appendChat(doc.id, {
@@ -114,7 +121,7 @@ function AssistantPage() {
         prompt.trim().length > 0
           ? { task, text, prompt: prompt.trim() }
           : { task, text };
-      const res = await ask({ data: payload });
+      const res = await ask({ data: { ...payload, history: messages.slice(-8).map(m=>({role:m.role,content:m.content.slice(0,4000)})) } });
       appendChat(doc.id, {
         id: uid("msg"),
         role: "assistant",
@@ -124,12 +131,7 @@ function AssistantPage() {
       setPrompt("");
     } catch (error) {
       const message = error instanceof Error ? error.message : "The assistant request failed.";
-      appendChat(doc.id, {
-        id: uid("msg"),
-        role: "assistant",
-        content: `⚠️ ${message}`,
-        createdAt: Date.now(),
-      });
+      setRequestError(message);
       toast.error(message);
     } finally {
       setBusy(false);
@@ -161,6 +163,9 @@ function AssistantPage() {
         </div>
       ) : null}
 
+      {!user && <Button asChild className="mb-4"><Link to="/auth">Sign in to use document chat</Link></Button>}
+      <label className="mb-4 flex items-start gap-2 text-sm"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} /><span>I agree to send selected document passages and recent conversation to an external AI provider. AI usage draws from workspace credits.</span></label>
+      {requestError && <p role="alert" className="mb-4 text-destructive">{requestError}</p>}
       <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
         <div className="space-y-4 rounded-2xl border border-border bg-card p-5">
           <div className="space-y-1.5">
@@ -225,7 +230,7 @@ function AssistantPage() {
 
           <Button
             className="w-full"
-            disabled={busy || !configured || !docId}
+            disabled={busy || !configured || !docId || !user || !consent}
             onClick={() => void send()}
           >
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
