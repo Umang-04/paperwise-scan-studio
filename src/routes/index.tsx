@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ScanLine, Wrench } from "lucide-react";
 
 import { BrandLockup } from "@/components/brand";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -19,12 +20,13 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const { user, loading } = useAuth();
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <header className="flex h-16 items-center justify-between border-b border-border px-5 sm:px-8">
         <BrandLockup />
         <Button asChild variant="ghost" size="sm">
-          <Link to="/auth">Sign in</Link>
+          {user ? <Link to="/app/settings">Your account</Link> : <Link to="/auth">{loading ? "Checking account…" : "Sign in"}</Link>}
         </Button>
       </header>
       <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-5 py-12 sm:px-8">

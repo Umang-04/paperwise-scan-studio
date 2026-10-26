@@ -3,6 +3,7 @@ import { LogIn, LogOut, Trash2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 
+import { AccountSettings } from "@/components/account-settings";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -152,26 +153,7 @@ function SettingsPage() {
 
           <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
             <h2 className="font-display text-base font-semibold">Account</h2>
-            {user ? (
-              <>
-                <p className="text-sm">{user.email}</p>
-                <Button variant="secondary" onClick={() => void signOut()}>
-                  <LogOut className="size-4" /> Sign out
-                </Button>
-              </>
-            ) : (
-              <>
-                <p className="text-sm text-muted-foreground">
-                  You're working locally. Signing in keeps preferences with your profile; documents
-                  always stay on this device.
-                </p>
-                <Button asChild variant="secondary">
-                  <Link to="/auth">
-                    <LogIn className="size-4" /> Sign in
-                  </Link>
-                </Button>
-              </>
-            )}
+            <AccountSettings />
           </div>
 
           <div className="rounded-2xl border border-border bg-surface-2 p-5 text-sm text-muted-foreground">
