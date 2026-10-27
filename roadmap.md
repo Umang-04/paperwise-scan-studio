@@ -3,9 +3,11 @@
 - [x] Clearly brand the working PDF tools and add requested tool entries, including an honest protection configuration state.
 - [x] Show a useful scan completion screen with open, download, share, and scan-again actions.
 - [x] Verify page metadata, mobile/desktop layouts, scanner interactions and key PDF tools; automatic build successful.
-- [ ] Verify hosted connection and configure complete email authentication.
-- [ ] Add private profiles, document metadata and owner-only cloud storage.
-- [ ] Add explicit cloud saving, paginated cloud files and cross-device readback.
-- [ ] Add account management and secure account deletion.
-- [ ] Secure document chat with grounded passages, authentication and usage limits.
-- [ ] Verify auth, storage isolation, scanner preservation and preview build; report unverified email/device checks.
+- [x] Verify hosted connection; enable email auth and implement signup, verification resend, login and recovery screens.
+- [x] Add private profiles, document metadata, owner-only storage policies and a private 25 MB PDF bucket.
+- [x] Implement explicit cloud saving, paginated/searchable cloud files, download/open, rename conflict checks and deletion cleanup.
+- [x] Implement private profile editing and authenticated server-side account deletion.
+- [x] Secure existing document assistant with authenticated calls, relevant passages, follow-up history, disclosure, hourly limits and durable denial state.
+- [x] Verify public page navigation, signup validation, mobile scanner layout, seven rule tests, real grounded AI response and automatic build.
+- [ ] Verify email delivery, password recovery, authenticated cloud CRUD, cross-device readback, ownership isolation and account deletion — blocked: no auth users exist and session minting failed; user must create/confirm an account and sign in.
+- [ ] Verify camera capture/torch on physical phones — blocked: real device camera unavailable in sandbox.
