@@ -58,6 +58,7 @@ export const askAi = createServerFn({ method: "POST" })
       },
       body: JSON.stringify({
         model: "google/gemini-3.7-flash",
+        stream: true,
         messages: [
           {
             role: "system",
@@ -82,10 +83,33 @@ export const askAi = createServerFn({ method: "POST" })
       throw new Error(message);
     }
 
-    const json = (await res.json()) as {
-      choices?: { message?: { content?: string } }[];
-    };
-    const content = json.choices?.[0]?.message?.content?.trim();
+    const reader = res.body?.getReader();
+    if (!reader) throw new Error("The AI returned no response stream.");
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let output = "";
+    try {
+      for (;;) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buffer += decoder.decode(chunk.value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") continue;
+          const event = JSON.parse(payload) as { error?: {message?: string}; choices?: {delta?: {content?: string; refusal?: string}}[] };
+          if (event.error) throw new Error(event.error.message ?? "AI processing failed.");
+          const delta = event.choices?.[0]?.delta;
+          if (delta?.refusal) throw new Error(delta.refusal);
+          output += delta?.content ?? "";
+        }
+      }
+    } finally {
+      await reader.cancel();
+    }
+    const content = output.trim();
     if (!content) throw new Error("The AI returned an empty response.");
     return { content };
   });
